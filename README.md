@@ -166,3 +166,7 @@ La **[guía técnica](docs/guia-tecnica.md)** detalla los escenarios de ataque, 
 - La evaluación usa **datos sintéticos separables**: el F1 casi perfecto no demuestra el desempeño con tráfico real de Internet.
 - El ASI se calcula por IP, así que un ataque distribuido con un intento por IP no se detecta.
 - **No implementado** (solo diseño): TOTP, VPN y copias de seguridad automáticas.
+
+## Licencia y versión evaluada
+
+El código se distribuye bajo la licencia [MIT](LICENSE). La versión evaluada en el Trabajo Final de Grado está identificada con la etiqueta `v1.0-tfg`.
