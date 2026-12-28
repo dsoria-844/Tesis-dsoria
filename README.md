@@ -170,3 +170,5 @@ La **[guía técnica](docs/guia-tecnica.md)** detalla los escenarios de ataque, 
 ## Licencia y versión evaluada
 
 El código se distribuye bajo la licencia [MIT](LICENSE). La versión evaluada en el Trabajo Final de Grado está identificada con la etiqueta `v1.0-tfg`.
+
+Estos cambios (licencia y etiqueta de la versión evaluada) se realizaron a pedido del profesor Hernando Castelli, según su devolución del 13/12/2026 sobre el Trabajo Final de Grado.
