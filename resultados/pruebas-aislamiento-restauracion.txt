@@ -1,0 +1,272 @@
+Evidencia: pruebas de humo, aislamiento/egreso y restauración
+Generado: 2026-12-28 09:31:06 -0300
+Rama: test/egress-and-restore | Commit base: 09b7c89fe3d2bf5a79afca9ecd62717b8e7796f4
+Entorno: macOS 27.3.1, Docker 28.0.1 (Docker Desktop)
+Nota: egress-test.sh se ejecutó con la corrección de la sonda incluida en esta misma rama (commit previo a este archivo).
+La primera ejecución (2026-12-28, 09:22) terminó en FALLO (2): la imagen de Cowrie no trae sh y
+la de sinkhole no trae Python, por lo que la sonda no se ejecutaba. Abajo figura la ejecución corregida.
+
+================ ./scripts/smoke.sh ================
+Inicio: 2026-12-28 09:22:16 -0300
+[1/5] Construyendo y levantando servicios…
+Compose now can delegate build to bake for better performances
+Just set COMPOSE_BAKE=true
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [engine internal] load build definition from Dockerfile
+#1 transferring dockerfile: 543B done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 543B done
+#2 DONE 0.0s
+
+#3 [collector internal] load build definition from Dockerfile
+#3 transferring dockerfile: 543B done
+#3 DONE 0.0s
+
+#4 [collector internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.7s
+
+#5 [engine internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [collector internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 [api internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [api 1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#8 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 done
+#8 DONE 0.0s
+
+#9 [collector internal] load build context
+#9 transferring context: 4.40kB done
+#9 DONE 0.0s
+
+#10 [engine internal] load build context
+#10 transferring context: 4.40kB done
+#10 DONE 0.0s
+
+#11 [api internal] load build context
+#11 transferring context: 4.40kB done
+#11 DONE 0.0s
+
+#12 [collector 4/8] COPY requirements.txt .
+#12 CACHED
+
+#13 [collector 5/8] RUN pip install -r requirements.txt
+#13 CACHED
+
+#14 [collector 3/8] WORKDIR /app
+#14 CACHED
+
+#15 [collector 2/8] RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [collector 6/8] COPY hp ./hp
+#16 CACHED
+
+#17 [collector 7/8] COPY tests ./tests
+#17 CACHED
+
+#18 [collector 8/8] RUN useradd --uid 10001 --create-home app
+#18 CACHED
+
+#19 [engine] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:08fc07687f7b79733212b6598e40b77d5c90b2d8bed1c5be40265249fcde40ea done
+#19 exporting config sha256:6f33a4cd28e47cad935f90e435d23ada7b4cb090d3a555946391df33830b7a5d done
+#19 exporting attestation manifest sha256:dd161852dfbb900e0c720eb0bc5b687998f1fd0f23dd5b4502baffa6978fab3e 0.0s done
+#19 exporting manifest list sha256:7c0fb7a342eacb976f4f2b2a86fabe81a4330c669bf9dedba5d1a7739e602170 0.0s done
+#19 naming to docker.io/library/honeypot-asi-engine:latest done
+#19 unpacking to docker.io/library/honeypot-asi-engine:latest done
+#19 DONE 0.1s
+
+#20 [api] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:a2f1f1606764383346d548fa5e66636dec94690bfe79d15c7e2d2f6c1423578f done
+#20 exporting config sha256:29e72cc927abac6b55c7e52053163a9fce177a27641d123acb987d612f10d214 done
+#20 exporting attestation manifest sha256:85b22cf63018b5a535ee6fd79d6f0a8ebd9c8d36e955e7b57cd36d985cc431d4 0.0s done
+#20 exporting manifest list sha256:e7b526264152aee70a79e369ed95dbe728c73b969f68989a94c09cc1efc77fa8 0.0s done
+#20 naming to docker.io/library/honeypot-asi-api:latest done
+#20 unpacking to docker.io/library/honeypot-asi-api:latest done
+#20 DONE 0.1s
+
+#21 [collector] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:224225f656809de8d2db3dc73ec46742201fd47af638c9222f49485e74d340de done
+#21 exporting config sha256:c8dc6ed0956f49ff6d56e1adaeec8ced2a92544dcf1af8d6849f637f1459aa64 done
+#21 exporting attestation manifest sha256:9a4c7fd3f075b240826187a09d0fa897196e7e23d6dcdaf2096085f3a4c98f3f 0.0s done
+#21 exporting manifest list sha256:87c38c6a6f9eda33cd0e397cd43ca5aa69023a316fcb667b0d0a9b800cb0bea5 0.0s done
+#21 naming to docker.io/library/honeypot-asi-collector:latest done
+#21 unpacking to docker.io/library/honeypot-asi-collector:latest done
+#21 DONE 0.1s
+
+#22 [api] resolving provenance for metadata file
+#22 DONE 0.0s
+
+#23 [collector] resolving provenance for metadata file
+#23 DONE 0.0s
+
+#24 [engine] resolving provenance for metadata file
+#24 DONE 0.0s
+
+#25 [web internal] load build definition from Dockerfile
+#25 transferring dockerfile: 337B done
+#25 DONE 0.0s
+
+#26 [web internal] load metadata for docker.io/library/nginx:1.27-alpine
+#26 DONE 0.0s
+
+#27 [web internal] load metadata for docker.io/library/node:22-alpine
+#27 DONE 0.7s
+
+#28 [web internal] load .dockerignore
+#28 transferring context: 2B done
+#28 DONE 0.0s
+
+#29 [web stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#29 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#29 DONE 0.0s
+
+#30 [web build 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#30 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#30 DONE 0.0s
+
+#31 [web internal] load build context
+#31 transferring context: 1.36MB 0.7s done
+#31 DONE 0.7s
+
+#32 [web build 2/6] WORKDIR /web
+#32 CACHED
+
+#33 [web build 6/6] RUN npm run build
+#33 CACHED
+
+#34 [web build 4/6] RUN npm ci --no-audit --no-fund
+#34 CACHED
+
+#35 [web build 5/6] COPY . .
+#35 CACHED
+
+#36 [web build 3/6] COPY package.json package-lock.json ./
+#36 CACHED
+
+#37 [web stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#37 CACHED
+
+#38 [web stage-1 3/3] COPY --from=build /web/dist /usr/share/nginx/html
+#38 CACHED
+
+#39 [web] exporting to image
+#39 exporting layers done
+#39 exporting manifest sha256:5043d1fd460051511ff1ce1e80a83fd1265c3389dcfad40eb8b288ba06891f6c done
+#39 exporting config sha256:c0fb98b05a3705627dbdb2820ad7e73bb1b62478733809e208007f5c8061782a done
+#39 exporting attestation manifest sha256:1ccea977fd10e4046da4a69622bd86a98935f3d0bcd66fb0ebe04bc0df50a3f4 done
+#39 exporting manifest list sha256:34c89f76977d3583a4a724c0df98234159efc113125877aec2b63cd3c422e2b2 done
+#39 naming to docker.io/library/honeypot-asi-web:latest done
+#39 unpacking to docker.io/library/honeypot-asi-web:latest done
+#39 DONE 0.0s
+
+#40 [web] resolving provenance for metadata file
+#40 DONE 0.0s
+ api  Built
+ collector  Built
+ engine  Built
+ web  Built
+ Container honeypot-asi-cowrie-1  Running
+ Container honeypot-asi-sinkhole-1  Running
+ Container honeypot-asi-db-1  Running
+ Container honeypot-asi-collector-1  Recreate
+ Container honeypot-asi-engine-1  Recreate
+ Container honeypot-asi-web-1  Stopping
+ Container honeypot-asi-web-1  Stopped
+ Container honeypot-asi-api-1  Recreate
+ Container honeypot-asi-api-1  Recreated
+ Container honeypot-asi-web-1  Recreate
+ Container honeypot-asi-web-1  Recreated
+ Container honeypot-asi-engine-1  Recreated
+ Container honeypot-asi-collector-1  Recreated
+ Container honeypot-asi-db-1  Waiting
+ Container honeypot-asi-db-1  Waiting
+ Container honeypot-asi-db-1  Waiting
+ Container honeypot-asi-db-1  Healthy
+ Container honeypot-asi-api-1  Starting
+ Container honeypot-asi-db-1  Healthy
+ Container honeypot-asi-collector-1  Starting
+ Container honeypot-asi-db-1  Healthy
+ Container honeypot-asi-engine-1  Starting
+ Container honeypot-asi-engine-1  Started
+ Container honeypot-asi-collector-1  Started
+ Container honeypot-asi-api-1  Started
+ Container honeypot-asi-web-1  Starting
+ Container honeypot-asi-web-1  Started
+[2/5] Esperando a la API…
+[3/5] Creando usuarios de demostración…
+ Container honeypot-asi-db-1  Running
+Los usuarios de demostración ya existían; no se modificó nada.
+[4/5] Cargando tráfico sintético y atacando de verdad al honeypot Cowrie (ráfaga + stuffing)…
+5831 eventos escritos en /data/cowrie/cowrie.json
+ Container honeypot-asi-cowrie-1  Running
+banner: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3
+ Container honeypot-asi-cowrie-1  Running
+rafaga: 60 intentos a 6.0/s contra cowrie:2222
+resultado: {'ok': 0, 'fail': 60, 'err': 0} en 21.5 s
+ Container honeypot-asi-cowrie-1  Running
+stuffing: 1500 intentos a 8.0/s contra cowrie:2222
+resultado: {'ok': 0, 'fail': 1500, 'err': 0} en 395.4 s
+[5/5] Verificando alertas y sesiones por la API…
+OK  sesiones=6971 alertas=29 intentos=5919 latencia_ingesta_ms=1.4042294871794871 veredicto_ms=132685.30952380953
+PASS
+Fin: 2026-12-28 09:29:37 -0300
+Codigo de salida: 0
+
+================ ./scripts/egress-test.sh ================
+Inicio: 2026-12-28 09:30:11 -0300
+== Cowrie (honeynet interna) ==
+[OK]    Cowrie -> Internet por IP (1.1.1.1:443) -> BLOQUEADO (OSError)
+exit status 1
+[OK]    Cowrie -> Internet por IP (8.8.8.8:53) -> BLOQUEADO (OSError)
+exit status 1
+[OK]    Cowrie -> Internet por nombre (example.com:80) -> BLOQUEADO (gaierror)
+exit status 1
+[OK]    Cowrie -> base de datos (db:5432, red backend) -> BLOQUEADO (gaierror)
+exit status 1
+[OK]    Cowrie -> sinkhole interno (control positivo) -> CONECTO
+== Sinkhole (honeynet interna) ==
+[OK]    Sinkhole -> Internet por IP (1.1.1.1:443) -> BLOQUEADO (nc)
+exit status 1
+[OK]    Sinkhole -> Cowrie (control positivo de la sonda nc) -> CONECTO
+== Control positivo del entorno ==
+[OK]    API (backend) -> Internet (sirve para validar que el bloqueo de arriba no es por falta de red del host) -> CONECTO
+
+PASS
+Fin: 2026-12-28 09:30:13 -0300
+Codigo de salida: 0
+
+================ ./scripts/restore-test.sh ================
+Inicio: 2026-12-28 09:29:51 -0300
+[1/4] Volcado de honeypot (formato custom)…
+      tamaño:  2002823 bytes, 1 s
+[2/4] Restaurando en la base temporal restore_test…
+NOTICE:  database "restore_test" does not exist, skipping
+      restauración: 0 s
+[3/4] Comparando conteos (original vs restaurada)…
+      sensores               original=1        restaurada=1        OK
+      sesiones               original=6971     restaurada=6971     OK
+      intentos_login         original=23948    restaurada=23948    OK
+      comandos_ejecutados    original=24       restaurada=24       OK
+      evaluaciones_asi       original=931      restaurada=931      OK
+      alertas_seguridad      original=29       restaurada=29       OK
+      alertas_historial      original=0        restaurada=0        OK
+      usuarios               original=3        restaurada=3        OK
+      accesos_log            original=108      restaurada=108      OK
+[4/4] Resultado
+PASS
+Fin: 2026-12-28 09:29:55 -0300
+Codigo de salida: 0
