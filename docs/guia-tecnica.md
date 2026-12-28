@@ -123,6 +123,11 @@ Genera `informe.md`, `resultados.json` y `barrido_umbral.csv` en `resultados/` (
 docker compose --profile test run --rm tests     # backend: 131 tests contra una base efímera (test-db)
 ```
 
+## Pruebas de aislamiento y restauración
+
+- `./scripts/egress-test.sh`: comprueba que Cowrie y el sinkhole (red `honeynet` interna) no alcanzan Internet ni la base de datos, y que Cowrie sí alcanza el sinkhole. Requiere el stack levantado.
+- `./scripts/restore-test.sh`: vuelca la base, la restaura en una base temporal y compara los conteos de las tablas; informa el tiempo de restauración. Requiere el stack con datos (por ejemplo, después de `./scripts/smoke.sh`).
+
 ## Frontend
 
 `services/web/src` está organizado por funcionalidad:
