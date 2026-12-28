@@ -17,17 +17,28 @@ except Exception as e:
     print("BLOQUEADO (%s)" % type(e).__name__); sys.exit(1)
 '
 
+# Sonda equivalente para contenedores sin Python (sinkhole: nginx alpine con nc de BusyBox).
+SHCODE_CONNECT='
+command -v nc >/dev/null 2>&1 || { echo SIN_NC; exit 2; }
+if nc -z -w 5 "$1" "$2" >/dev/null 2>&1; then echo CONECTO; else echo "BLOQUEADO (nc)"; exit 1; fi
+'
+
 # probar <servicio> <host> <puerto> <esperado: bloqueado|conecta> <descripcion>
+# El veredicto sale del marcador que imprime la sonda, no solo del código de salida: si la sonda
+# no llega a ejecutarse (por ejemplo, la imagen de Cowrie no trae sh), es ERROR y no "bloqueado".
 probar() {
-  local svc="$1" host="$2" port="$3" esperado="$4" desc="$5" salida rc
-  salida=$(docker compose exec -T "$svc" sh -c 'for p in python3 python; do command -v $p >/dev/null 2>&1 && exec $p - "$@"; done; echo SIN_PYTHON; exit 2' _ "$host" "$port" <<<"$PYCODE_CONNECT" 2>&1)
-  rc=$?
-  if [ "$rc" -eq 2 ] || [[ "$salida" == *SIN_PYTHON* ]]; then
-    echo "[ERROR] $desc -> el contenedor $svc no tiene Python para la prueba"; fallos=$((fallos+1)); return
+  local svc="$1" host="$2" port="$3" esperado="$4" desc="$5" salida obtenido
+  if [ "$svc" = "sinkhole" ]; then
+    salida=$(docker compose exec -T "$svc" sh -c "$SHCODE_CONNECT" _ "$host" "$port" </dev/null 2>&1)
+  else
+    salida=$(docker compose exec -T "$svc" python3 - "$host" "$port" <<<"$PYCODE_CONNECT" 2>&1)
   fi
-  if [ "$esperado" = "bloqueado" ] && [ "$rc" -ne 0 ]; then
-    echo "[OK]    $desc -> $salida"
-  elif [ "$esperado" = "conecta" ] && [ "$rc" -eq 0 ]; then
+  case "$salida" in
+    CONECTO) obtenido="conecta" ;;
+    "BLOQUEADO ("*) obtenido="bloqueado" ;;
+    *) echo "[ERROR] $desc -> la sonda no se ejecutó en $svc: $salida"; fallos=$((fallos+1)); return ;;
+  esac
+  if [ "$obtenido" = "$esperado" ]; then
     echo "[OK]    $desc -> $salida"
   else
     echo "[FALLO] $desc -> $salida (se esperaba: $esperado)"; fallos=$((fallos+1))
@@ -43,6 +54,7 @@ probar cowrie files.example.test 80 conecta "Cowrie -> sinkhole interno (control
 
 echo "== Sinkhole (honeynet interna) =="
 probar sinkhole 1.1.1.1 443 bloqueado "Sinkhole -> Internet por IP (1.1.1.1:443)"
+probar sinkhole cowrie 2222 conecta "Sinkhole -> Cowrie (control positivo de la sonda nc)"
 
 echo "== Control positivo del entorno =="
 # La API está en la red backend (con salida): si tampoco sale, la prueba de Internet no es concluyente.
