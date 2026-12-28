@@ -8,7 +8,9 @@ from hp.engine.asi import AsiParams
 from hp.engine.runner import AsiRunner
 from hp.tools import cowrie_format as cf
 
-AHORA = datetime(2026, 11, 8, 15, 0, 0, tzinfo=timezone.utc)
+# Relativo al reloj real: ingresado_en lo pone la base con now() y latencia_ms es un INTEGER,
+# que desborda si la fecha de cálculo queda a más de ~24,8 días de la ingesta.
+AHORA = datetime.now(timezone.utc).replace(microsecond=0)
 
 
 def cargar(db, ip, sid, instantes, usuarios=None):
