@@ -211,6 +211,6 @@ Esta sección resume los criterios del trabajo y no constituye asesoramiento leg
 El código se distribuye bajo la licencia [MIT](LICENSE). Las versiones del Trabajo Final de Grado se identifican con las siguientes etiquetas:
 
 - `v1.0-tfg`: versión entregada inicialmente.
-- `v1.1-tfg`: versión final. Incorpora los tests del frontend y las correcciones posteriores a la devolución del 13/12/2026: pruebas de no egreso y restauración, licencia e integración continua.
+- `v1.1-tfg`: versión final. Incorpora la reorganización del código (proyecto en la raíz del repositorio y frontend por funcionalidad), los tests del frontend y las correcciones posteriores a la devolución del 13/12/2026: pruebas de no egreso y restauración, licencia e integración continua.
 
 La licencia y la etiqueta `v1.0-tfg` se agregaron a pedido del profesor Hernando Castelli, según su devolución del 13/12/2026.
