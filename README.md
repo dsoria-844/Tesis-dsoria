@@ -178,6 +178,28 @@ docs/           guía técnica e imágenes
 
 La **[guía técnica](docs/guia-tecnica.md)** detalla los escenarios de ataque, el laboratorio, los tests, los desvíos respecto del documento y las notas de macOS.
 
+## Marco legal y ético
+
+Las pruebas se hicieron en un laboratorio privado, con tráfico sintético y atacantes que son contenedores propios. No se atacaron sistemas de terceros ni se capturó tráfico de Internet.
+
+**Normativa argentina considerada**
+
+- **[Ley 25.326](https://www.argentina.gob.ar/normativa/nacional/64790/texto), de Protección de los Datos Personales.** Define como dato personal la información referida a personas determinadas o determinables (art. 2), por lo que una dirección IP de origen podría serlo según el caso. También exige que los datos no sean excesivos y se destruyan cuando dejan de ser necesarios (art. 4), y que se garanticen su seguridad y confidencialidad (arts. 9 y 10).
+- **[Ley 26.388](https://www.argentina.gob.ar/normativa/nacional/141790/texto), de delitos informáticos.** Incorporó al Código Penal el art. 153 bis, que sanciona el acceso sin autorización a sistemas o datos informáticos de acceso restringido. Por eso los atacantes del laboratorio solo deben usarse contra sistemas propios o con autorización expresa.
+
+**Principios aplicados**
+
+- **Postura pasiva:** el sistema registra y alerta. No contraataca (*hack back*) ni actúa sobre las direcciones IP registradas.
+- **No dañar a terceros:** Cowrie, el sinkhole y los atacantes no tienen salida a Internet.
+- **Confidencialidad e integridad:** el acceso al panel depende del rol, los roles de base de datos tienen privilegios mínimos y los cambios en las alertas quedan en un historial.
+- **Archivos capturados:** se guardan en memoria, en un sistema de archivos sin permiso de ejecución, y se identifican por su hash SHA-256.
+
+**Antes de un despliegue público**
+
+El prototipo guarda direcciones IP, comandos y las credenciales ensayadas en texto plano, y no tiene un plazo de retención ni anonimización automáticos. Exponerlo a Internet requeriría, como mínimo, una revisión legal, la autorización de la organización y de su proveedor de infraestructura, y una política de retención y minimización de datos.
+
+Esta sección resume los criterios del trabajo y no constituye asesoramiento legal.
+
 ## Limitaciones
 
 - La evaluación usa **datos sintéticos separables**: el F1 casi perfecto no demuestra el desempeño con tráfico real de Internet.
