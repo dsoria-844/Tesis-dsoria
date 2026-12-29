@@ -128,7 +128,7 @@ El informe completo, con el barrido de umbral, la calibración de pesos y la mat
 
 ## Aislamiento y restauración
 
-Pruebas ejecutadas el 28/12/2026 sobre el stack en funcionamiento, posteriores a la versión evaluada:
+Pruebas ejecutadas el 28/12/2026 sobre el stack en funcionamiento, posteriores a la versión `v1.0-tfg`:
 
 | Prueba | Resultado |
 |---|---|
@@ -184,10 +184,11 @@ La **[guía técnica](docs/guia-tecnica.md)** detalla los escenarios de ataque, 
 - El ASI se calcula por IP, así que un ataque distribuido con un intento por IP no se detecta.
 - **No implementado** (solo diseño): TOTP, VPN y copias de seguridad automáticas.
 
-## Licencia y versión evaluada
+## Licencia y versiones
 
-El código se distribuye bajo la licencia [MIT](LICENSE). La versión evaluada en el Trabajo Final de Grado está identificada con la etiqueta `v1.0-tfg`.
+El código se distribuye bajo la licencia [MIT](LICENSE). Las versiones del Trabajo Final de Grado se identifican con las siguientes etiquetas:
 
-Estos cambios (licencia y etiqueta de la versión evaluada) se realizaron a pedido del profesor Hernando Castelli, según su devolución del 13/12/2026 sobre el Trabajo Final de Grado.
+- `v1.0-tfg`: versión entregada inicialmente.
+- `v1.1-tfg`: versión final. Incorpora los tests del frontend y las correcciones posteriores a la devolución del 13/12/2026: pruebas de no egreso y restauración, licencia e integración continua.
 
-La etiqueta `v1.1-tfg` identifica una versión posterior a la evaluada, que agrega los tests del frontend, las pruebas de no egreso y restauración, la licencia y la integración continua.
+La licencia y la etiqueta `v1.0-tfg` se agregaron a pedido del profesor Hernando Castelli, según su devolución del 13/12/2026.
