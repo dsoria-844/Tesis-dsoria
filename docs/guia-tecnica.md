@@ -17,7 +17,7 @@ Stack: Cowrie · PostgreSQL 16 · Python/FastAPI · React + TypeScript.
 ## Requisitos (macOS)
 
 - Docker Desktop (4 GB de RAM o más asignados).
-- Puertos libres: 8080 (web), 2222 y 2223 (Cowrie, solo en 127.0.0.1).
+- Puerto libre: 8080 (web, solo en 127.0.0.1). Los puertos de Cowrie (2222 y 2223) no se publican en el host.
 
 ## Puesta en marcha
 
@@ -174,7 +174,7 @@ npm run build
 - Nivel de severidad `CRITICA` en ASCII (sin tilde) en la base.
 - `puerto_origen` admite NULL.
 - Columnas adicionales: `evento_uid`, `ingresado_en`, `tipo_evento`, `url_descarga`, `hash_descarga_sha256`, `n_intentos`, `k_pares_distintos`, `latencia_ms`.
-- Puertos de Cowrie 2222/2223 en el host.
+- Cowrie escucha en 2222/2223 dentro de la red `honeynet`; no se publican en el host.
 - El corpus de evaluación tiene ~203 mil intentos (el documento menciona 30–50 mil).
 - Escenario 1: Nmap usa escaneo por conexión completa (`-sT`); un escaneo SYN sin handshake no llega a Cowrie y el contenedor no tiene sockets raw.
 - Escenario 2: Hydra espera 30 s fijos entre intentos (no permite intervalos aleatorios); el script propio (`sigilosa`) usa 20–40 s.
