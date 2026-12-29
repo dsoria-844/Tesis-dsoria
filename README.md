@@ -52,7 +52,7 @@ Como caso de estudio se toma **Salta-Test S.A.S.**, una empresa ficticia de Salt
 |---|---|
 | **Captura** | Cowrie emula servidores SSH (puerto 2222) y Telnet (2223) y registra cada conexión, credencial probada y comando tipeado. |
 | **Ingesta idempotente** | Cada línea del log se identifica por su SHA-256 y se guarda una sola vez. El avance de lectura (checkpoint) se guarda en la misma transacción. |
-| **Motor ASI** | Cada 30 s recalcula la severidad de cada IP de origen y genera una alerta solo cuando el ASI llega a 0,70 o más. No repite alertas de la misma IP durante 1 h. |
+| **Motor ASI** | Cada 30 s recalcula la severidad de cada IP de origen y genera una alerta solo cuando el ASI llega a 0,70 o más. Mientras una alerta siga abierta, no repite otra de la misma IP durante 1 h, salvo que el ASI suba 0,10 o más. |
 | **Panel web** | Resumen con indicadores, actividad reciente, detalle por IP con el ASI desglosado, reproducción de sesiones, gestión de alertas y su historial, modo claro y oscuro. |
 | **Control de acceso** | Tres roles (Auditor, Responsable de seguridad, Administrador de infraestructura) con separación de funciones. El login se bloquea tras 5 intentos fallidos. |
 | **Laboratorio de ataques** | Los escenarios de la tesis (script propio, Nmap, Hydra, Telnet) se lanzan desde el panel, en una red aislada y sin acceso al socket de Docker. |
@@ -78,7 +78,7 @@ Se evalúan dos ventanas, de 15 y 60 minutos, y se conserva el máximo. Con el v
 flowchart LR
   subgraph honeynet["Red honeynet (interna, sin Internet)"]
     A["Atacantes de laboratorio<br/>attack.py · Nmap · Hydra"] -->|SSH 2222 / Telnet 2223| C[Cowrie]
-    C -.->|tráfico saliente| S[Sinkhole]
+    C -.->|solo files.example.test| S[Sinkhole]
   end
   C -->|cowrie.json| COL[Colector<br/>ingesta idempotente]
   subgraph backend["Red backend"]
@@ -94,9 +94,9 @@ flowchart LR
 
 Decisiones de seguridad del diseño:
 
-- **Contención:** Cowrie vive en una red Docker interna sin salida a Internet. El tráfico saliente termina en un sinkhole.
+- **Contención:** Cowrie vive en una red Docker interna: las conexiones a Internet y a la base de datos quedan bloqueadas. Un sinkhole en esa misma red responde solo por el dominio de prueba `files.example.test`. Se comprueba con una [prueba de no egreso](#aislamiento-y-restauración).
 - **Mínimo privilegio en la base:** cuatro roles (`db_owner`, `cowrie_ingest`, `asi_engine`, `api_app`) con permisos por columna. La telemetría es de solo inserción y el historial de alertas lo mantiene un trigger.
-- **Separación de funciones:** el administrador de infraestructura no ve la telemetría y los auditores no administran usuarios.
+- **Separación de funciones:** el administrador de infraestructura no accede a sesiones, credenciales, comandos ni alertas, solo a métricas y al resumen y el ASI por IP; los auditores no administran usuarios.
 - **Laboratorio sin socket de Docker:** la API habla con un servicio propio (`lab-runner`) por una red dedicada y con un token. Ese servicio solo acepta una lista cerrada de escenarios.
 
 ## Tecnologías
@@ -109,7 +109,7 @@ Decisiones de seguridad del diseño:
 | Frontend | React 18, TypeScript, Vite, Recharts, React Router |
 | Infraestructura | Docker Compose, nginx, redes internas aisladas |
 | Ataques de prueba | Paramiko (script propio), Nmap, Hydra |
-| Calidad | pytest (131 tests), Vitest + Testing Library (65 tests), ESLint, Prettier, prueba de humo de punta a punta |
+| Calidad | pytest (131 tests), Vitest + Testing Library (65 tests), ESLint, Prettier, integración continua con GitHub Actions; pruebas de humo, no egreso y restauración |
 
 ## Resultados de la evaluación
 
@@ -126,9 +126,25 @@ Latencia medida en el sistema en ejecución: ingesta de 1,4 ms en promedio, del 
 
 El informe completo, con el barrido de umbral, la calibración de pesos y la matriz de 3 clases, está en [`resultados/informe.md`](resultados/informe.md). Las capturas del panel usadas en el documento están en [`resultados/capturas/`](resultados/capturas/).
 
+## Aislamiento y restauración
+
+Pruebas ejecutadas el 28/12/2026 sobre el stack en funcionamiento, posteriores a la versión evaluada:
+
+| Prueba | Resultado |
+|---|---|
+| Cowrie → Internet (`1.1.1.1:443`, `8.8.8.8:53`, `example.com:80`) | Bloqueado |
+| Cowrie → base de datos (`db:5432`) | Bloqueado |
+| Sinkhole → Internet (`1.1.1.1:443`) | Bloqueado |
+| Controles positivos (Cowrie → sinkhole, sinkhole → Cowrie, API → Internet) | Conectan |
+| Volcado y restauración en una base temporal | Coinciden los conteos de las 9 tablas comparadas; volcado de 2 MB en 1 s y restauración en menos de 1 s |
+
+Los controles positivos descartan que el bloqueo se deba a una falla de la prueba o a falta de red. La prueba de restauración compara cantidades de filas, no su contenido ni los permisos.
+
+La salida completa está en [`resultados/pruebas-aislamiento-restauracion.txt`](resultados/pruebas-aislamiento-restauracion.txt). Para repetirlas con el stack levantado y con datos, corré `./scripts/egress-test.sh` y después `./scripts/restore-test.sh`, no a la vez.
+
 ## Puesta en marcha
 
-Requisitos: Docker Desktop con 4 GB de RAM o más, y los puertos 8080, 2222 y 2223 libres.
+Requisitos: Docker Desktop con 4 GB de RAM o más, y el puerto 8080 libre. Los puertos de Cowrie no se publican en el equipo.
 
 ```bash
 git clone https://github.com/dsoria-844/Tesis-dsoria.git
@@ -152,11 +168,12 @@ cowrie/         configuración del honeypot (userdb.txt)
 db/init/        roles, esquema y funciones de PostgreSQL
 services/app/   backend Python: colector, motor ASI, API y evaluación
 services/web/   frontend React (app/, shared/, features/)
-sinkhole/       destino del tráfico saliente de la red aislada
+sinkhole/       servidor interno que responde por files.example.test
 tools/          atacantes de laboratorio y lab-runner (tools/attacker)
-scripts/        init-env, demo, smoke
-resultados/     evaluación del motor ASI y capturas
+scripts/        init-env, demo, smoke, egress-test, restore-test
+resultados/     evaluación del motor ASI, evidencia de pruebas y capturas
 docs/           guía técnica e imágenes
+.github/        integración continua (tests en cada PR, en main y semanales)
 ```
 
 La **[guía técnica](docs/guia-tecnica.md)** detalla los escenarios de ataque, el laboratorio, los tests, los desvíos respecto del documento y las notas de macOS.
@@ -172,3 +189,5 @@ La **[guía técnica](docs/guia-tecnica.md)** detalla los escenarios de ataque, 
 El código se distribuye bajo la licencia [MIT](LICENSE). La versión evaluada en el Trabajo Final de Grado está identificada con la etiqueta `v1.0-tfg`.
 
 Estos cambios (licencia y etiqueta de la versión evaluada) se realizaron a pedido del profesor Hernando Castelli, según su devolución del 13/12/2026 sobre el Trabajo Final de Grado.
+
+La etiqueta `v1.1-tfg` identifica una versión posterior a la evaluada, que agrega los tests del frontend, las pruebas de no egreso y restauración, la licencia y la integración continua.
